@@ -38,6 +38,7 @@ app.use("/api", (req, res, next) => {
   next();
 });
 
+// Health check
 app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
@@ -47,6 +48,7 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+// AI endpoint
 app.post("/api/ai", async (req, res) => {
   if (!API_KEY) {
     return res.status(503).json({
@@ -86,7 +88,10 @@ app.post("/api/ai", async (req, res) => {
           ],
           generationConfig: {
             responseMimeType: "application/json",
-            maxOutputTokens: 1200
+            maxOutputTokens: 400,
+            thinkingConfig: {
+              thinkingLevel: "LOW"
+            }
           }
         })
       }
