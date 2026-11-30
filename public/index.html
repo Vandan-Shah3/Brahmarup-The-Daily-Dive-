@@ -198,9 +198,15 @@ ${ex}
 ${deep?"DEEP CHECK: a quick pass could not confirm this answer. Do NOT dismiss it because it is unfamiliar. Think carefully about obscure people, places, texts, villages, mandirs, events, dates, alternative names and spellings in the Swaminarayan tradition and wider Hindu context. Mark it invalid only if you are confident it is wrong, unrelated to the prompt, or made up. If it is plausible but you cannot be sure, set unsure true.":"Quick pass: if you do not clearly recognise the answer, set unsure true instead of rejecting it."}
 Reply with ONLY JSON: {"valid":true/false,"unsure":true/false,"tier":0-5,"name":"proper spelling of the answer","why":"one short sentence","deeper":"one deeper valid example answer, or empty string if already Brahmarup"}`;
 return askAI(p,deep?"complex":"quick")}
-async function evaluate(q,g,say){if(!g.trim())return{valid:false,why:"No answer given."};
-let r=await judge(q,g,false);if(!r.valid||r.unsure){say("this one is niche. checking deeper…");r=await judge(q,g,true);r.deep=true}
-if(r.valid&&r.unsure){r.tier=Math.min(+r.tier||0,2);r.note="Plausible but could not be fully verified, so it is capped at Schooler."}return r}
+async function evaluate(q,g,say){
+  if(!g.trim())return{valid:false,why:"No answer given."};
+  const r=await judge(q,g,false);
+  if(r.valid&&r.unsure){
+    r.tier=Math.min(+r.tier||0,2);
+    r.note="Plausible but could not be fully verified.";
+  }
+  return r;
+}
 function swap(fn){m.className="out";setTimeout(()=>{fn();m.className="in"},450)}
 async function go(k){ov.classList.remove("o");clearInterval(TM);if(k=="h")return swap(how);
 const d=new Date(),key="brd-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
