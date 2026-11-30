@@ -7,17 +7,13 @@ dotenv.config();
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
-// Anthropic settings
-const API_KEY = process.env.ANTHROPIC_API_KEY;
-const DEFAULT_MODEL =
-  process.env.ANTHROPIC_MODEL || "claude-haiku-4-5";
-const DEEP_MODEL =
-  process.env.ANTHROPIC_MODEL_DEEP || "claude-sonnet-4-6";
+const API_KEY = process.env.GEMINI_API_KEY;
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 app.use(express.json({ limit: "24kb" }));
 app.use(express.static("public", { extensions: ["html"] }));
 
-// Lightweight per-IP throttle
+// Basic per-IP rate limit
 const requests = new Map();
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 30;
@@ -25,6 +21,7 @@ const MAX_REQUESTS = 30;
 app.use("/api", (req, res, next) => {
   const now = Date.now();
   const ip = req.ip || req.socket.remoteAddress || "unknown";
+
   const recent = (requests.get(ip) || []).filter(
     (time) => now - time < WINDOW_MS
   );
@@ -45,7 +42,8 @@ app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
     aiConfigured: Boolean(API_KEY),
-    provider: "anthropic"
+    provider: "gemini",
+    model: MODEL
   });
 });
 
@@ -57,12 +55,12 @@ app.post("/api/ai", async (req, res) => {
     });
   }
 
-  const { prompt, modelTier = "default" } = req.body || {};
+  const { prompt } = req.body || {};
 
   if (
     typeof prompt !== "string" ||
     !prompt.trim() ||
-    prompt.length > 18_000
+    prompt.length > 18000
   ) {
     return res.status(400).json({
       code: "invalid_prompt",
@@ -70,28 +68,26 @@ app.post("/api/ai", async (req, res) => {
     });
   }
 
-  const model =
-    modelTier === "complex" ? DEEP_MODEL : DEFAULT_MODEL;
-
   try {
     const upstream = await fetch(
-      "https://api.anthropic.com/v1/messages",
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`,
       {
         method: "POST",
         headers: {
-          "content-type": "application/json",
-          "x-api-key": API_KEY,
-          "anthropic-version": "2023-06-01"
+          "Content-Type": "application/json",
+          "x-goog-api-key": API_KEY
         },
         body: JSON.stringify({
-          model,
-          max_tokens: 2200,
-          messages: [
+          contents: [
             {
               role: "user",
-              content: prompt
+              parts: [{ text: prompt }]
             }
-          ]
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+            maxOutputTokens: 1200
+          }
         })
       }
     );
@@ -100,9 +96,9 @@ app.post("/api/ai", async (req, res) => {
 
     if (!upstream.ok) {
       console.error(
-        "Anthropic API error:",
+        "Gemini API error:",
         upstream.status,
-        payload?.error?.type || "unknown",
+        payload?.error?.status || "unknown",
         payload?.error?.message || "No details"
       );
 
@@ -118,18 +114,15 @@ app.post("/api/ai", async (req, res) => {
       });
     }
 
-    const text = (payload.content || [])
-      .filter((block) => block.type === "text")
-      .map((block) => block.text || "")
+    const text = (payload.candidates?.[0]?.content?.parts || [])
+      .map((part) => part.text || "")
       .join("\n")
       .trim();
 
     if (!text) {
-      throw new Error("Anthropic returned an empty response");
+      throw new Error("Gemini returned an empty response");
     }
 
-    // The game asks the AI to return JSON.
-    // Remove optional Markdown fences if present.
     const cleaned = text
       .replace(/^```(?:json)?\s*/i, "")
       .replace(/\s*```$/, "")
