@@ -195,27 +195,72 @@ async function build(){
 const esc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 async function judge(q,g,deep){
   const ex=q.a.map((x,i)=>TN[i][0]+": "+x.join(" / ")).join("\n");
-  const p=`You are the judge of "Brahmarup", a trivia game about BAPS Swaminarayan Sanstha and the Swaminarayan tradition (plus closely related Hindu and Gujarat context).\nPrompt shown to the player: "${q.q}"\nPlayer answer: "${g}"\nDecide whether the answer is correct and how rare it is. Many answers are valid, not only the examples. Forgive spelling, Gujarati/Sanskrit/Hindi romanisation, honorifics and short forms.\nTiers: 0 Plankton, 1 Too Clever, 2 Schooler, 3 Rare, 4 Deep Cut, 5 Brahmarup.\nCalibration examples (NOT the only valid answers):\n${ex}\n${deep?"DEEP CHECK: do not dismiss an answer because it is unfamiliar. Consider obscure people, places, texts, villages, mandirs, events, dates, alternative names and spellings. Mark invalid only if confident it is wrong, unrelated or made up. If plausible but uncertain, set unsure true.":"QUICK CHECK: if you do not clearly recognise the answer, set unsure true instead of rejecting it."}\nReply ONLY JSON: {"valid":true/false,"unsure":true/false,"tier":0-5,"name":"proper spelling","why":"one short sentence","deeper":"one deeper valid example answer, or empty string"}`;
+  const close=closestOfflineMatches(q,g).slice(0,3).map(x=>`${TN[x.tier][0]}: ${x.raw}`).join(" / ");
+  const hint=close?`\nPossible intended answer based on spelling/short-name similarity (a clue, NOT an automatic verdict): ${close}. Use the examples to identify the intended subject, not as an exact-answer whitelist.`:"";
+  const p=`You are the judge of "Brahmarup", a trivia game about BAPS Swaminarayan Sanstha and the Swaminarayan tradition (plus closely related Hindu and Gujarat context).\nPrompt shown to the player: "${q.q}"\nPlayer answer: "${g}"${hint}\nDecide whether the answer is correct and how rare it is. The examples are calibration only, NEVER an exhaustive answer list. Judge the meaning of the answer against the question, not exact wording. Accept any factually correct answer, including valid alternatives not listed. Be robust to ordinary typos, autocorrect substitutions, missing/extra honorifics, shortened but unambiguous names, initials, abbreviations, alternate spellings, and Gujarati/Sanskrit/Hindi transliteration variants. If two forms refer to the same person, place, text, event, or concept in this context, treat them as equivalent. Silently normalize obvious spelling errors and return the standard form in name. Do not reject a correct short form just because it omits a title. Do not accept answers that are merely vaguely related, share only a generic word, or identify a different subject. If unsure whether an unfamiliar answer is valid, use unsure=true and let the deeper check investigate rather than immediately rejecting it.\nTiers: 0 Plankton, 1 Too Clever, 2 Schooler, 3 Rare, 4 Deep Cut, 5 Brahmarup.\nCalibration examples (NOT the only valid answers):\n${ex}\n${deep?"DEEP CHECK: do not dismiss an answer because it is unfamiliar. Consider obscure people, places, texts, villages, mandirs, events, dates, alternative names and spellings. Mark invalid only if confident it is wrong, unrelated or made up. If plausible but uncertain, set unsure true.":"QUICK CHECK: if you do not clearly recognise the answer, set unsure true instead of rejecting it."}\nReply ONLY JSON: {"valid":true/false,"unsure":true/false,"tier":0-5,"name":"proper spelling","why":"one short sentence","deeper":"one deeper valid example answer, or empty string"}`;
   return askAI(p,deep?"complex":"quick");
 }
-function offlineJudge(q,g){
-  const norm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
-  const answer=norm(g);
-  if(!answer)return{valid:false,unsure:false,tier:0,name:"",why:"No answer given.",offline:true};
+function answerNorm(value){
+  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+    .replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+}
+const GENERIC_NAME_WORDS=new Set(["shri","sri","bhagwan","bhagavan","maharaj","maharaja","swami","sant","saint","guru","ji","bapa","pappa","the","and","of"]);
+function editDistance(a,b){
+  if(a===b)return 0;
+  if(Math.abs(a.length-b.length)>2)return 3;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+    const cur=[i];let rowMin=i;
+    for(let j=1;j<=b.length;j++){cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));rowMin=Math.min(rowMin,cur[j]);}
+    if(rowMin>2)return 3;prev=cur;
+  }
+  return prev[b.length];
+}
+function coreTokens(value){return answerNorm(value).split(" ").filter(w=>w&&!GENERIC_NAME_WORDS.has(w));}
+function tokenMatch(a,b){
+  if(a===b)return 1;
+  if(Math.min(a.length,b.length)>=5&&editDistance(a,b)===1)return .9;
+  if(Math.min(a.length,b.length)>=7&&editDistance(a,b)===2)return .78;
+  return 0;
+}
+function closestOfflineMatches(q,g){
+  const answer=answerNorm(g);if(!answer)return[];
+  const rawTokens=answer.split(" ");
+  const at=coreTokens(answer);
+  const matches=[];
   for(let tier=0;tier<6;tier++){
     const aliases=Array.isArray(q.a?.[tier])?q.a[tier]:[];
     for(const raw of aliases){
-      const candidate=norm(raw);
-      if(!candidate)continue;
+      const candidate=answerNorm(raw);if(!candidate)continue;
+      const ct=coreTokens(candidate);
+      // Ignore title-only overlaps: a shared honorific is not enough to identify an answer.
+      if(!at.length||!ct.length)continue;
+      let scoreSum=0,matched=0;
+      for(const word of at){
+        const best=Math.max(0,...ct.map(c=>tokenMatch(word,c)));
+        if(best>=.78){matched++;scoreSum+=best;}
+      }
+      const answerCoverage=matched/at.length;
+      const candidateCoverage=matched/ct.length;
       const exact=answer===candidate;
-      const phraseMatch=candidate.includes(" ")&&(` ${answer} `).includes(` ${candidate} `);
-      const nameInSentence=!candidate.includes(" ")&&candidate.length>=5&&(` ${answer} `).includes(` ${candidate} `);
-      if(exact||phraseMatch||nameInSentence){
-        return{valid:true,unsure:false,tier,name:String(raw),why:"Matched a built-in accepted answer.",offline:true};
+      const compactShortForm=at.length>=1&&answerCoverage===1&&candidateCoverage>=.55;
+      // Single-word answers must identify a distinctive token, not just a title or a vague fragment.
+      const oneWordSafe=at.length===1&&at[0].length>=5&&ct.some(c=>tokenMatch(at[0],c)>=.9);
+      const phraseSafe=at.length>=2&&answerCoverage===1&&candidateCoverage>=.5;
+      if(exact||oneWordSafe||phraseSafe||compactShortForm){
+        const score=exact?1:(scoreSum/at.length)*.7+candidateCoverage*.3;
+        matches.push({tier,raw,score});
       }
     }
   }
-  return{valid:false,unsure:false,tier:0,name:"",why:"That answer is not in this question’s offline accepted-answer list.",offline:true};
+  return matches.sort((a,b)=>b.score-a.score||a.tier-b.tier);
+}
+function offlineJudge(q,g){
+  const answer=answerNorm(g);
+  if(!answer)return{valid:false,unsure:false,tier:0,name:"",why:"No answer given.",offline:true};
+  const match=closestOfflineMatches(q,g)[0];
+  if(match)return{valid:true,unsure:false,tier:match.tier,name:String(match.raw),why:"Matched a built-in answer using spelling and meaningful-name similarity.",offline:true};
+  return{valid:false,unsure:false,tier:0,name:"",why:"That answer is not close enough to this question’s offline accepted-answer examples. AI can recognize a wider range of correct answers when available.",offline:true};
 }
 async function evaluate(q,g,say){
   if(!g.trim())return{valid:false,why:"No answer given."};
