@@ -161,51 +161,78 @@ function tick(a,b,ms,cb){const t0=performance.now();document.body.classList.add(
 for(let v=0;v<=MAX;v+=250){const km=v%1000==0,s=document.createElement("small"),k=document.createElement("u");s.style.top=k.style.top=v/MAX*100+"%";s.textContent=km?(v/1000)+" km":v;if(km)s.className="km";k.className=km?"tk big":"tk";$("rail").appendChild(s);$("rail").appendChild(k)}
 for(let i=0;i<34;i++){const e=document.createElement("div"),w=2+Math.random()*4;e.className="sn";e.style.cssText=`left:${Math.random()*100}%;--w:${w}px;--s:${8+Math.random()*14}s;--x:${(Math.random()-.5)*60}px;animation-delay:${-Math.random()*20}s`;document.body.appendChild(e)}
 let G,TM;
-async function askAI(prompt, modelTier="default"){
-  const response = await fetch("/api/ai", {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({prompt, modelTier})
-  });
-  const data = await response.json().catch(()=>({}));
-  if(!response.ok) throw {code:data.code||"api_error", message:data.error||"AI request failed"};
-  return data.result;
-}
 const TOPICS=["the guru parampara and the lives of the gurus","Bhagwan Swaminarayan’s childhood and seven-year vanvicharan","the paramhansas and early sadhus","the Vachanamrut","the Shikshapatri and other scriptures","Akshar-Purushottam philosophy","the Swaminarayan Bhashyam and Vedic scholarship","BAPS history from 1907 onward","Shastriji Maharaj","Yogiji Maharaj","Pramukh Swami Maharaj","Mahant Swami Maharaj","BAPS mandirs in India","BAPS mandirs abroad","the Akshardham monuments","the Abu Dhabi mandir","festivals and utsavs","mandir worship and rituals","seva and humanitarian relief","youth and children’s activities in BAPS","satsang values and the Panch Vartman","Gujarati and Sanskrit terms in satsang","villages and towns in Gujarat tied to the tradition","Gunatitanand Swami","Bhagatji Maharaj","the Ahmedabad and Vadtal gadis","kirtans and devotional music","art and architecture of the mandirs","records and honours of BAPS"];
 const getSeen=()=>{try{return JSON.parse(localStorage.getItem("brd-seenq")||"[]")}catch(e){return[]}};
-async function build(){let out=[];
-try{const seen=getSeen().slice(-40),tp=[...TOPICS].sort(()=>Math.random()-.5).slice(0,7);
-const p=`You write prompts for "Brahmarup", a Krillion-style trivia game about BAPS Swaminarayan Sanstha and the Swaminarayan tradition. Write 7 brand-new prompts, one per topic, in this order:
-${tp.map((t,i)=>(i+1)+". "+t).join("\n")}
-Rules: each prompt is open-ended ("Name a…", "Name one of…", "Which … can you name?") with MANY valid answers spanning a wide rarity range, from answers everyone knows to ones only scholars or long-time devotees know. Never ask for one single fact with one answer. Never put the answer in the prompt. Under 14 words. Only use facts you are certain are correct. Do not repeat or closely resemble these recent prompts: ${JSON.stringify(seen)}. Random seed for variety: ${Math.random().toString(36).slice(2)}.
-For each prompt also give "ex": exactly 6 short example valid answers, in order of rarity: Plankton (everyone knows), Too Clever, Schooler, Rare, Deep Cut, Brahmarup (exceptionally deep but correct).
-Reply with ONLY a JSON array of 7 objects: [{"q":"...","ex":["","","","","",""]}]`;
-const r=await askAI(p,"default");
-out=(Array.isArray(r)?r:(r.prompts||[])).filter(x=>x&&typeof x.q=="string"&&Array.isArray(x.ex)&&x.ex.length==6).slice(0,7).map(x=>({q:x.q.trim(),a:x.ex.map(e=>[String(e)])}))}catch(e){}
-if(out.length<7){const fb=D.filter(x=>!out.some(o=>o.q==x.q)).sort(()=>Math.random()-.5);out=out.concat(fb.slice(0,7-out.length))}
-try{localStorage.setItem("brd-seenq",JSON.stringify(getSeen().concat(out.map(x=>x.q)).slice(-80)))}catch(e){}
-return out}
+async function askAI(prompt,modelTier="quick"){
+  let response;
+  try{
+    response=await fetch("/api/ai",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt,modelTier})
+    });
+  }catch(error){throw Object.assign(new Error("AI service is unreachable"),{code:"ai_unavailable"})}
+  if(!response.ok)throw Object.assign(new Error("AI service returned HTTP "+response.status),{code:"ai_unavailable"});
+  let payload;
+  try{payload=await response.json()}catch(error){throw Object.assign(new Error("AI response was not valid JSON"),{code:"ai_unavailable"})}
+  if(!payload||payload.result==null)throw Object.assign(new Error("AI response did not contain a result"),{code:"ai_unavailable"});
+  return payload.result;
+}
+async function build(){
+  let out=[];
+  try{
+    const seen=getSeen().slice(-40),tp=[...TOPICS].sort(()=>Math.random()-.5).slice(0,7);
+    const p=`You write prompts for "Brahmarup", a trivia game about BAPS Swaminarayan Sanstha and the Swaminarayan tradition. Write 7 brand-new prompts, one per topic, in this order:\n${tp.map((t,i)=>(i+1)+". "+t).join("\n")}\nRules: each prompt is open-ended and has MANY valid answers spanning a wide rarity range. Never ask for one single fact with one answer. Never put the answer in the prompt. Under 14 words. Only use facts you are certain are correct. Do not repeat these recent prompts: ${JSON.stringify(seen)}. For each prompt give exactly 6 short example valid answers in rarity order: Plankton, Too Clever, Schooler, Rare, Deep Cut, Brahmarup. Reply ONLY with a JSON array: [{"q":"...","ex":["","","","","",""]}]`;
+    const result=await askAI(p,"generation");
+    const rows=Array.isArray(result)?result:(result.prompts||[]);
+    out=rows.filter(x=>x&&typeof x.q==="string"&&Array.isArray(x.ex)&&x.ex.length===6)
+      .slice(0,7).map(x=>({q:x.q.trim(),a:x.ex.map(e=>String(e).split(/[\/;]/).map(v=>v.trim()).filter(Boolean))}));
+  }catch(error){console.warn("AI prompt generation unavailable; using built-in questions.",error.message)}
+  if(out.length<7){const fb=D.filter(x=>!out.some(o=>o.q===x.q)).sort(()=>Math.random()-.5);out=out.concat(fb.slice(0,7-out.length))}
+  try{localStorage.setItem("brd-seenq",JSON.stringify(getSeen().concat(out.map(x=>x.q)).slice(-80)))}catch(e){}
+  return out;
+}
 const esc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-async function judge(q,g,deep){const ex=q.a.map((x,i)=>TN[i][0]+": "+x.join(" / ")).join("\n");
-const p=`You are the judge of "Brahmarup", a Krillion-style trivia game about BAPS Swaminarayan Sanstha and the Swaminarayan tradition (plus closely related Hindu and Gujarat context).
-Prompt shown to the player: "${q.q}"
-Player answer: "${g}"
-
-Decide whether the answer is a correct, valid answer to the prompt, and how rare it is. Many answers are valid, not only the examples below. Forgive spelling, Gujarati/Sanskrit/Hindi romanisation, honorifics (Swami, Maharaj, Bhagwan) and short forms.
-Tiers by how few people would know the answer: 0 Plankton (nearly everyone), 1 Too Clever (regular devotees), 2 Schooler (people who attend Sabha and study), 3 Rare (needs real study), 4 Deep Cut (scholarly or archival detail), 5 Brahmarup (exceptionally deep, precise, correct knowledge almost nobody gives).
-Calibration examples for this prompt (NOT the only valid answers):
-${ex}
-${deep?"DEEP CHECK: a quick pass could not confirm this answer. Do NOT dismiss it because it is unfamiliar. Think carefully about obscure people, places, texts, villages, mandirs, events, dates, alternative names and spellings in the Swaminarayan tradition and wider Hindu context. Mark it invalid only if you are confident it is wrong, unrelated to the prompt, or made up. If it is plausible but you cannot be sure, set unsure true.":"Quick pass: if you do not clearly recognise the answer, set unsure true instead of rejecting it."}
-Reply with ONLY JSON: {"valid":true/false,"unsure":true/false,"tier":0-5,"name":"proper spelling of the answer","why":"one short sentence","deeper":"one deeper valid example answer, or empty string if already Brahmarup"}`;
-return askAI(p,deep?"complex":"quick")}
+async function judge(q,g,deep){
+  const ex=q.a.map((x,i)=>TN[i][0]+": "+x.join(" / ")).join("\n");
+  const p=`You are the judge of "Brahmarup", a trivia game about BAPS Swaminarayan Sanstha and the Swaminarayan tradition (plus closely related Hindu and Gujarat context).\nPrompt shown to the player: "${q.q}"\nPlayer answer: "${g}"\nDecide whether the answer is correct and how rare it is. Many answers are valid, not only the examples. Forgive spelling, Gujarati/Sanskrit/Hindi romanisation, honorifics and short forms.\nTiers: 0 Plankton, 1 Too Clever, 2 Schooler, 3 Rare, 4 Deep Cut, 5 Brahmarup.\nCalibration examples (NOT the only valid answers):\n${ex}\n${deep?"DEEP CHECK: do not dismiss an answer because it is unfamiliar. Consider obscure people, places, texts, villages, mandirs, events, dates, alternative names and spellings. Mark invalid only if confident it is wrong, unrelated or made up. If plausible but uncertain, set unsure true.":"QUICK CHECK: if you do not clearly recognise the answer, set unsure true instead of rejecting it."}\nReply ONLY JSON: {"valid":true/false,"unsure":true/false,"tier":0-5,"name":"proper spelling","why":"one short sentence","deeper":"one deeper valid example answer, or empty string"}`;
+  return askAI(p,deep?"complex":"quick");
+}
+function offlineJudge(q,g){
+  const norm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+  const answer=norm(g);
+  if(!answer)return{valid:false,unsure:false,tier:0,name:"",why:"No answer given.",offline:true};
+  for(let tier=0;tier<6;tier++){
+    const aliases=Array.isArray(q.a?.[tier])?q.a[tier]:[];
+    for(const raw of aliases){
+      const candidate=norm(raw);
+      if(!candidate)continue;
+      const exact=answer===candidate;
+      const phraseMatch=candidate.includes(" ")&&(` ${answer} `).includes(` ${candidate} `);
+      const nameInSentence=!candidate.includes(" ")&&candidate.length>=5&&(` ${answer} `).includes(` ${candidate} `);
+      if(exact||phraseMatch||nameInSentence){
+        return{valid:true,unsure:false,tier,name:String(raw),why:"Matched a built-in accepted answer.",offline:true};
+      }
+    }
+  }
+  return{valid:false,unsure:false,tier:0,name:"",why:"That answer is not in this question’s offline accepted-answer list.",offline:true};
+}
 async function evaluate(q,g,say){
   if(!g.trim())return{valid:false,why:"No answer given."};
-  const r=await judge(q,g,false);
-  if(r.valid&&r.unsure){
-    r.tier=Math.min(+r.tier||0,2);
-    r.note="Plausible but could not be fully verified.";
+  let r;
+  try{
+    r=await judge(q,g,false);
+    if(!r.valid||r.unsure){
+      say("this one is niche. checking deeper…");
+      try{r=await judge(q,g,true);r.deep=true}
+      catch(error){if(error.code==="ai_unavailable")return offlineJudge(q,g);throw error}
+    }
+    if(r.valid&&r.unsure){r.tier=Math.min(+r.tier||0,2);r.note="Plausible but could not be fully verified, so it is capped at Schooler."}
+    return r;
+  }catch(error){
+    if(error.code==="ai_unavailable")return offlineJudge(q,g);
+    throw error;
   }
-  return r;
 }
 function swap(fn){m.className="out";setTimeout(()=>{fn();m.className="in"},450)}
 async function go(k){ov.classList.remove("o");clearInterval(TM);if(k=="h")return swap(how);
@@ -217,7 +244,7 @@ let qs=null;if(k=="d"){try{qs=JSON.parse(localStorage.getItem("brd-q-"+key))}cat
 if(!qs){qs=await build();if(k=="d")try{localStorage.setItem("brd-q-"+key,JSON.stringify(qs))}catch(e){}}
 if(G!==my)return;G.qs=qs;swap(prompt_)}
 function how(){m.innerHTML=`<p class="tag">how it works</p><h2>Seven prompts. Rare answers sink you deeper.</h2><p style="color:#cfe8fa;line-height:1.6;text-align:center">Every prompt is about BAPS Swaminarayan Sanstha. Type <b>any</b> answer you like. You get <b>25 seconds</b> per prompt. A wrong answer is marked incorrect and you can try again until time runs out. Your first correct answer counts. An AI judge decides how rare it is: Plankton 10 pts · Too Clever 15 · Schooler 30 · Rare 60 · Deep Cut 85 · <b style="color:#fde047">Brahmarup 100</b>. Very niche answers get a second, deeper check before they are ruled out. Every point is 10 m, so a perfect dive is 7,000 m. The AI writes fresh prompts for every dive. One scored daily dive per day.</p><button class="btn" onclick="go('d')">Dive in</button>`}
-const errMsg=e=>{const c=e&&e.code;return c=="not_granted"?"The AI judge needs your permission to use Claude on this page.":c=="rate_limited"?"Too many judgments at once. Wait a moment and try again.":c=="unavailable"?"The AI service is not configured yet. Ask the site owner to finish setup.":"The judge hit a snag. Try your answer again."};
+const errMsg=e=>"The judge hit a snag. Try your answer again.";
 function prompt_(){if(G.i>=7)return fin();const q=G.qs[G.i];let rem=25,left=25,busy=0,over=0,t0=0;
 m.innerHTML=`<p class="tag">${G.k=="d"?"daily dive":"unlimited"} · ${G.i+1}/7</p><div class="gauge">${[...Array(7)].map((_,i)=>`<i class="${i<G.i?"on":i==G.i?"cur":""}"></i>`).join("")}</div><div class="timer" id="tb"><div id="tf"></div></div><div class="sec" id="sc">25s</div><h2>${q.q}</h2><input id="in" autocomplete="off" placeholder="type any answer…"><button class="btn" id="go">Dive</button><div class="res" id="msg" style="min-height:1.4em;font-size:1.05rem"></div>`;
 const inp=$("in"),msg=$("msg");inp.focus();
@@ -226,12 +253,12 @@ async function sub(){if(busy||over)return;const g=inp.value.trim();if(!g)return;
 let r;try{r=await evaluate(q,g,x=>{msg.textContent=x})}catch(e){document.body.classList.remove("fast");busy=0;inp.disabled=false;$("go").disabled=false;msg.style.color="#fb7185";msg.textContent=errMsg(e);inp.focus();start();return}
 document.body.classList.remove("fast");
 if(r.valid){over=1;return reveal(q,r)}
-busy=0;inp.disabled=false;inp.value="";$("go").disabled=false;msg.style.color="#fb7185";msg.textContent="Incorrect. Try another answer.";inp.focus();start()}
+busy=0;inp.disabled=false;inp.value="";$("go").disabled=false;msg.style.color="#fb7185";msg.textContent=r.offline?"AI unavailable — not in the offline answer list. Try another answer.":"Incorrect. Try another answer.";inp.focus();start()}
 $("go").onclick=sub;inp.onkeydown=e=>{if(e.key=="Enter")sub()};start()}
 async function run(q,g){m.innerHTML=`<p class="tag">the judge is thinking</p><h2>${q.q}</h2><div class="why" style="font-size:1.2rem;margin:16px 0">“${esc(g)||"…"}”</div><div class="res" id="st" style="color:#9cc3e6;animation:pu 1.2s infinite">checking the depths…</div>`;document.body.classList.add("fast");
 let r;try{r=await evaluate(q,g,x=>{$("st").textContent=x})}catch(e){document.body.classList.remove("fast");return err(q,g,e)}
 document.body.classList.remove("fast");reveal(q,r)}
-function err(q,g,e){const c=e&&e.code,msg=c=="not_granted"?"The AI judge needs your permission to use Claude on this page.":c=="rate_limited"?"Too many judgments at once. Wait a moment, then retry.":c=="unavailable"?"The AI service is not configured yet. Ask the site owner to finish setup.":"The judge hit a snag. Retry, or skip this prompt for 0 m.";
+function err(q,g,e){const msg="The judge hit a snag. Retry, or skip this prompt for 0 m.";
 m.innerHTML=`<p class="tag">judge unavailable</p><h2>${q.q}</h2><p class="why">${msg}</p><button class="btn" id="rt">Retry</button><button class="btn g" id="sk">Skip (0 m)</button>`;$("rt").onclick=()=>run(q,g);$("sk").onclick=()=>reveal(q,{valid:false,why:"Skipped."})}
 const FISH=["🦐","🐟","🐠","🐡","🦑","🐋"];
 function sink(t,pts,gain,from,to,cb){const o=document.createElement("div");o.id="sink";const c=TN[t][1];
@@ -240,7 +267,7 @@ for(let i=0;i<9;i++){const b=document.createElement("i");b.style.cssText=`left:$
 document.body.appendChild(o);let done=0;const end2=()=>{if(done)return;done=1;o.classList.add("x");setTimeout(()=>{o.remove();cb()},350)};o.onclick=end2;tick(from,to,2800);setTimeout(end2,3500)}
 function reveal(q,r){const t=r.valid?Math.max(0,Math.min(5,Math.round(+r.tier||0))):-1,pts=t>=0?TN[t][2]:0,gain=pts*10,from=G.dep;G.dep+=gain;G.log.push(t);if(t<0)return show_(q,r,t,pts,gain);m.className="out";sink(t,pts,gain,from,G.dep,()=>show_(q,r,t,pts,gain))}
 function show_(q,r,t,pts,gain){
-m.className="in";m.innerHTML=`<div style="padding-top:20vh"><div class="res" style="color:${t>=0?TN[t][1]:"#9cc3e6"};font-size:1.9rem;${t==5?"text-shadow:0 0 24px #fde047,0 0 48px #fde047;":""}">+${pts} pts · ${gain} m deeper</div><p class="why">${G.dep.toLocaleString()} m deep</p><button class="btn" id="nx">${G.i<6?"Descend":"Reach the bottom"}</button></div>`;
+m.className="in";m.innerHTML=`<div style="padding-top:20vh"><div class="res" style="color:${t>=0?TN[t][1]:"#9cc3e6"};font-size:1.9rem;${t==5?"text-shadow:0 0 24px #fde047,0 0 48px #fde047;":""}">+${pts} pts · ${gain} m deeper</div><p class="why">${G.dep.toLocaleString()} m deep</p>${r.offline?'<p class="why">AI unavailable · checked against offline accepted answers</p>':""}<button class="btn" id="nx">${G.i<6?"Descend":"Reach the bottom"}</button></div>`;
 const nx=()=>{if(!$("nx"))return;document.onkeydown=null;G.i++;m.className="out";setTimeout(()=>{m.innerHTML='<div style="text-align:center;padding-top:22vh;color:#9cc3e6;font-size:1.3rem;animation:pu 1s infinite">descending…</div>';m.className="in";document.body.classList.add("fast");setTimeout(()=>{document.body.classList.remove("fast");swap(prompt_)},1100)},450)};
 $("nx").onclick=nx;document.onkeydown=e=>{if(e.key=="Enter")nx()}}
 function fin(again){const d=G.dep,top=Math.max(...G.log),n=top>=0?TN[top][0]:"Surface";if(!again)try{localStorage.setItem(G.key,JSON.stringify({dep:d,log:G.log}))}catch(e){}
