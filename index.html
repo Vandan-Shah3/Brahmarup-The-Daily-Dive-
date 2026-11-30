@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#050a14"><title>Brahmarup · the daily dive</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:#050a14;color:#e0f2fe;font-family:ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+#sea{position:fixed;inset:0;z-index:-2}
+#rays{position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(100deg,#ffffff14 0 40px,transparent 40px 130px);mask-image:linear-gradient(#000,transparent 55%);-webkit-mask-image:linear-gradient(#000,transparent 55%);animation:sway 9s ease-in-out infinite alternate;opacity:var(--ray,1)}
+@keyframes sway{to{transform:translateX(40px) skewX(6deg)}}
+.sn{position:fixed;top:105vh;width:var(--w);height:var(--w);border-radius:50%;background:#bfe8ff;opacity:.35;z-index:-1;animation:rise var(--s) linear infinite}
+@keyframes rise{to{transform:translate(var(--x),-115vh)}}
+body.fast .sn{animation-duration:1.1s!important;height:calc(var(--w)*9);border-radius:6px;opacity:.5}
+header{display:flex;justify-content:space-between;align-items:center;max-width:560px;margin:0 auto;padding:16px 18px}
+.logo{font-weight:900;letter-spacing:.3em;font-size:1.05rem}
+.mb{background:none;border:0;color:#9cc3e6;font-size:1.6rem;cursor:pointer}
+main{max-width:560px;margin:0 auto;padding:0 64px 60px 18px;transition:opacity .5s,transform .7s}
+main.out{opacity:0;transform:translateY(-40px)}main.in{animation:inn .8s}@keyframes inn{from{opacity:0;transform:translateY(60px)}}
+.tag{text-align:center;color:#9cc3e6;letter-spacing:.2em;font-size:.8rem}
+h2{text-align:center;font-size:1.65rem;line-height:1.25;margin:12px 0 18px;text-shadow:0 2px 14px #0008}
+.gauge{display:flex;gap:4px;margin:10px 0 14px}.gauge i{flex:1;height:5px;border-radius:5px;background:#ffffff22}.gauge i.on{background:#e0f2fe}.gauge i.cur{background:#38bdf8;animation:pu 1s infinite}@keyframes pu{50%{opacity:.4}}
+.timer{height:7px;border-radius:7px;background:#ffffff1c;overflow:hidden;margin-bottom:6px}.timer div{height:100%;width:100%;background:#38bdf8;transform-origin:left;transition:background .3s}.timer.lo div{background:#fb7185}
+.sec{text-align:right;font-size:.8rem;color:#9cc3e6;margin-bottom:10px}
+input{width:100%;padding:16px;border-radius:14px;border:2px solid #ffffff33;background:#050a14aa;color:#fff;font:inherit;font-size:1.15rem;text-align:center}input:focus{outline:0;border-color:#38bdf8}
+.btn{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;font:inherit;font-weight:800;background:#38bdf8;color:#04121f;cursor:pointer}.btn.g{background:#ffffff1a;color:#cfe8fa}
+.lad{display:grid;gap:7px;margin-top:6px}
+.t{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:#050a14aa;border:1px solid #ffffff22;opacity:0;transform:translateY(-14px);animation:dr .5s forwards;animation-delay:calc(var(--i)*.28s)}
+@keyframes dr{to{opacity:.55;transform:none}}
+.t b{font-size:.75rem;letter-spacing:.06em;color:var(--c);min-width:88px;text-transform:uppercase}.t span{font-weight:700;flex:1}.t em{font-style:normal;font-size:.75rem;color:#9cc3e6}
+.t.hit{border:2px solid var(--c);box-shadow:0 0 20px var(--c);animation:dr .5s forwards,pop .6s;animation-delay:calc(var(--i)*.28s)}@keyframes pop{50%{transform:scale(1.06)}}
+.t.hit{opacity:1}.t.B.hit{animation:dr .5s forwards,pop .6s,gl 1.6s infinite 2s}@keyframes gl{50%{box-shadow:0 0 38px var(--c)}}
+.res{text-align:center;font-weight:900;font-size:1.5rem;margin:14px 0 4px;animation:fl .8s}@keyframes fl{from{transform:translateY(24px) scale(.6);opacity:0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chip{padding:5px 11px;border-radius:20px;border:1px solid var(--c);color:var(--c);font-size:.8rem;font-weight:700;background:#050a14aa}#sink{position:fixed;inset:0;z-index:15;transition:opacity .35s;cursor:pointer}#sink.x{opacity:0}
+#sink .fish{position:absolute;left:50%;top:-16vh;transform:translateX(-50%);animation:drop 2.8s cubic-bezier(.25,.7,.3,1) forwards;line-height:1}
+@keyframes drop{to{top:38vh}}
+#sink .fish span{display:inline-block;animation:sw .55s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-104deg)}to{transform:rotate(-76deg)}}
+#sink .lab{position:absolute;left:0;right:0;top:60vh;text-align:center;opacity:0;animation:fi .6s 1.9s forwards}#sink .lab b{display:block;font-size:2.1rem;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 18px currentColor}#sink .lab small{font-size:1.1rem;color:#e0f2fe}@keyframes fi{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#sink i{position:absolute;top:-3vh;width:9px;height:9px;border-radius:50%;border:1px solid #bfe8ff;opacity:.7;animation:bd 2.4s linear forwards}@keyframes bd{to{top:58vh;opacity:0}}
+.why{text-align:center;color:#cfe8fa;line-height:1.5;margin:6px 0}.why i{color:#fde047;font-style:normal}.big{font-size:3.6rem;font-weight:900;text-align:center}
+.ov{position:fixed;inset:0;background:#050a14f2;display:none;flex-direction:column;gap:14px;padding:70px 28px;z-index:9}.ov.o{display:flex}.ov a{font-size:1.4rem;font-weight:800;cursor:pointer}
+#splash{position:fixed;inset:0;background:#050a14;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity 1s,transform 1.2s}#splash.go{opacity:0;transform:translateY(-100%);pointer-events:none}
+#splash h1{letter-spacing:.4em;margin:0;font-size:1.6rem}#splash p{color:#6f95b8;margin:0;animation:pu 1.2s infinite}
+#rail{position:fixed;right:14px;top:12vh;height:72vh;width:34px;z-index:5}
+#rail:before{content:"";position:absolute;left:16px;top:0;bottom:0;width:2px;background:#ffffff33}
+#mk{position:absolute;left:3px;top:0;font-size:1.4rem;transition:top 2.4s cubic-bezier(.3,.1,.2,1)}
+#rail .tk{position:absolute;left:12px;width:9px;height:1px;background:#ffffff55;text-decoration:none}#rail .tk.big{left:9px;width:15px;background:#e0f2fe}#rail small.km{color:#e0f2fe;font-weight:800;font-size:.7rem}#rail small{font-size:.55rem;position:absolute;right:30px;color:#9cc3e6;white-space:nowrap;text-align:right;transform:translateY(-50%)}
+#dp{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:5;background:#050a14cc;border:1px solid #ffffff2a;border-radius:20px;padding:6px 16px;font-weight:900;text-align:center}#dp small{display:block;font-weight:600;color:#9cc3e6;font-size:.65rem}
+</style></head><body>
+<div id="sea"></div><div id="rays"></div>
+<div id="splash"><h1>BRAHMARUP</h1><div style="font-size:3rem">🦐</div><div style="color:#9cc3e6">one in a brahmarup.</div><p>descending…</p></div>
+<header><span class="logo">BRAHMARUP</span><button class="mb" onclick="ov.classList.add('o')">☰</button></header>
+<div class="ov" id="ov"><button class="mb" style="position:absolute;right:20px;top:18px" onclick="ov.classList.remove('o')">×</button><a onclick="go('d')">Daily dive</a><a onclick="go('u')">∞ Unlimited</a><a onclick="go('h')">How it works</a></div>
+<div id="rail"><span id="mk">🦐</span></div><div id="dp"><span id="dn">0 m</span><small id="zn">Sunlight zone</small></div>
+<main id="m"></main>
+<script>
+const TN=[["Plankton","#2f6df0",10],["Too Clever","#7dd3fc",15],["Schooler","#4ade80",30],["Rare","#fb923c",60],["Deep Cut","#ef4444",85],["Brahmarup","#fde047",100]];
+const D=`Name a guru in the BAPS guru parampara|Mahant Swami Maharaj/Pramukh Swami Maharaj|Yogiji Maharaj|Shastriji Maharaj|Gunatitanand Swami|Bhagwan Swaminarayan|Bhagatji Maharaj
+Name another name of Bhagwan Swaminarayan|Swaminarayan|Ghanshyam|Nilkanth Varni|Sahajanand Swami|Harikrishna|Narayan Muni
+Name a relative of Bhagwan Swaminarayan|Dharmadev|Bhaktimata/Premvati|Ichcharam|Rampratap|Ayodhyaprasadji|Raghuvirji
+Name a senior paramhansa of Bhagwan Swaminarayan|Muktanand Swami|Gopalanand Swami|Brahmanand Swami|Premanand Swami|Nishkulanand Swami|Shukanand Swami
+Name a place Nilkanth Varni visited|Ayodhya|Badrinath|Jagannath Puri|Rameshwaram|Dwarka|Pulhashram
+Name a scripture of the Swaminarayan tradition|Vachanamrut|Shikshapatri|Swamini Vato|Satsangi Jivan|Bhaktachintamani|Swaminarayan Siddhanta Sudha
+Name a BAPS festival|Diwali|Annakut|Guru Purnima|Vasant Panchami|Gunatitanand Swami Jayanti|Shikshapatri Jayanti
+Name something done in a mandir|Aarti|Darshan|Pradakshina|Dandvat|Thaal|Abhishek
+Name a Vachanamrut section|Gadhada|Sarangpur|Vartal|Loya|Kariyani|Jetalpur
+Name a town where Bhagwan Swaminarayan built a mandir|Ahmedabad|Vadtal|Bhuj|Junagadh|Gadhada|Dholera
+Name a city abroad with a BAPS mandir|London|Chicago|Toronto|Nairobi|Atlanta|Robbinsville
+Name an Indian city with a BAPS mandir|Delhi|Ahmedabad|Mumbai|Surat|Vadodara|Bochasan
+Name a guru’s birthplace|Chhapaiya|Jabalpur|Chansad|Dhari|Bhadra|Mahelav
+Name a guru’s birth name|Ghanshyam|Shantilal|Vinu|Mulji|Jina|Dungar
+Name a year a guru passed away|2016|1971|1951|1897|1867|1830
+Name a year a guru was born|1921|1933|1892|1865|1785|1781
+Name a part of Delhi Akshardham|Gajendra Peeth|Yagnapurush Kund|Neelkanth Abhishek|Sanskruti Vihar|Bhakti Dwar|Mayur Dwar
+Name a country with a BAPS mandir|UK/United Kingdom|USA/United States|Canada|Kenya|UAE|Tanzania
+Name a BAPS assembly or Mandal|Bal Mandal|Yuvak Mandal|Mahila Mandal|Kishore Mandal|Balika Mandal|Satsang Pariksha
+Name a deity enshrined in a BAPS mandir|Swaminarayan|Krishna|Shiva|Hanuman|Ganesh|Sita Ram
+Name a disaster BAPS volunteers helped after|Gujarat earthquake|Tsunami|Hurricane Katrina|Nepal earthquake|Kerala floods|Uttarakhand floods
+Name a Hindu month tied to a BAPS festival|Chaitra|Kartik|Magh|Jeth|Vaishakh|Ashadh
+Name a Hindu text BAPS teaches from|Bhagavad Gita|Ramayana|Upanishads|Brahma Sutras|Bhagavatam|Prasthanatrayi
+Name a core value of satsang|Satsang|Dharma|Bhakti|Gnan|Vairagya|Atmanishtha
+Name a Panch Vartman|Nishkam|Nirlobh|Nirman|Nisneh|Nisswad|Nishkam Vartman
+Name a BAPS Sadhu title or role|Swami|Sadhu|Mahant|Pramukh|Parshad|Brahmachari
+Name a year in BAPS history|2024|2005|1907|1992|1826|1822
+Name something a devotee wears|Tilak|Chandlo|Kanthi|Mala|Tilak Chandlo|Janoi
+Name an Aksharbrahman Guru|Pramukh Swami Maharaj|Yogiji Maharaj|Shastriji Maharaj|Gunatitanand Swami|Mahant Swami Maharaj|Bhagatji Maharaj
+Name a village in Gujarat tied to the guru parampara|Gadhada|Gondal|Sarangpur|Chansad|Bochasan|Mahelav
+Name a way to serve in satsang|Seva|Cooking|Cleaning|Teaching|Medical camps|Flood relief
+Name someone Bhagwan Swaminarayan met on His travels|Ramanand Swami|Muktanand Swami|Gopalanand Swami|Nityanand Swami|Brahmanand Swami|Shukanand Swami
+Name something in the Swaminarayan Akshardham, Gandhinagar complex|Akshardham Mandir|Sahajanand Hall|Exhibition|Water Show|Sahaj Anand|Hall of Values
+Name a famous person who visited a BAPS mandir|Narendra Modi|Barack Obama|APJ Abdul Kalam|Sheikh Mohamed bin Zayed|Jimmy Carter|Cory Booker
+Name a Brahmarup Guru|Mahant Swami Maharaj|Pramukh Swami Maharaj|Yogiji Maharaj|Shastriji Maharaj|Gunatitanand Swami|Bhagatji Maharaj
+Name a type of seva Pramukh Swami Maharaj promoted|Satsang|Education|Medical|Disaster Relief|Environmental|Tribal Upliftment
+Name a reason people visit mandirs|Peace|Darshan|Prayer|Festival|Satsang|Brahmavidya
+Name an Abu Dhabi mandir fact|UAE|Pink Sandstone|Narendra Modi|Mahant Swami Maharaj|Sheikh Mohamed bin Zayed|Rajasthan
+Name a guru’s initiation year|1939|1961|1800|1801|1826|1830
+Name a spiritual centre in Gujarat|Gondal|Gadhada|Sarangpur|Bochasan|Vadtal|Junagadh
+Name a famous BAPS sadhu name|Pramukh Swami|Mahant Swami|Yogiji Maharaj|Bhadreshdas Swami|Shastriji|Keshavjivandas
+Name a mantra or greeting|Jai Swaminarayan|Swaminarayan|Dandvat|Namaste|Pranam|Swaminarayan Mahamantra
+Name an eternal reality in Akshar-Purushottam philosophy|Parabrahman|Jiva|Maya|Ishwar|Aksharbrahman|Purushottam
+Name a book by Bhadreshdas Swami|Swaminarayan Bhashyam|Swaminarayan Siddhanta Sudha|Swaminarayan Siddhant Sudha|Akshar Purushottam Darshan|Vedic Philosophy|Swaminarayan Bhashya
+Name an Akshardham in North America|Robbinsville|New Jersey|Chicago|Houston|Atlanta|Edison
+Name a month of the Hindu calendar|Kartik|Chaitra|Magh|Jeth|Vaishakh|Ashadh
+Name a symbol in a mandir|Shikhar|Murti|Torana|Gokh|Mandap|Kalash
+Name a food made for Annakut|Kheer|Puri|Dhokla|Shrikhand|Mohanthal|Churma
+Name a founder of a BAPS institution|Shastriji Maharaj|Yogiji Maharaj|Pramukh Swami Maharaj|Mahant Swami Maharaj|Bhagatji Maharaj|Gunatitanand Swami
+Name a modern wonder BAPS built|Akshardham Delhi|Neasden Temple|Robbinsville|Abu Dhabi Mandir|Gandhinagar Akshardham|Bochasan Mandir
+Name a language of BAPS scriptures|Sanskrit|Gujarati|Hindi|English|Braj|Vraj
+Name a day of satsang activity|Sunday|Saturday|Monday|Friday|Thursday|Guru Purnima
+Name a concept from the Shikshapatri|Ahimsa|Dharma|Bhakti|Vairagya|Gnan|Shiksha
+Name a way devotees offer devotion|Aarti|Pradakshina|Dandvat|Mala|Thaal|Pooja
+Name a prefix in guru names|Swami|Maharaj|Shri|Bhagwan|Bhagat|Yogi
+Name something BAPS volunteers do|Seva|Cleaning|Cooking|Teaching|Medical Camp|Blood Donation
+Name an Indian state with BAPS mandirs|Gujarat|Maharashtra|Delhi|Rajasthan|Madhya Pradesh|Uttar Pradesh
+Name a year a mandir opened|1992|1995|2005|2023|2024|1907
+Name a Sanskrit term from the philosophy|Moksha|Dharma|Bhakti|Gnan|Vairagya|Brahmavidya
+Name a murti enshrined in a BAPS shikharbaddha mandir|Akshar-Purushottam Maharaj/Swaminarayan|Radha Krishna|Shiv Parvati|Sita Ram|Hanumanji|Harikrishna Maharaj
+Name an instrument used in BAPS kirtan|Harmonium|Tabla|Mridang|Manjira|Dholak|Tanpura
+Name a Hindu pilgrimage town|Dwarka|Badrinath|Ayodhya|Varanasi|Rameshwaram|Puri
+Name a Hindu festival celebrated in BAPS mandirs|Diwali|Janmashtami|Ram Navami|Maha Shivratri|Holi|Hanuman Jayanti
+Name a Gujarati sweet offered in a thaal|Mohanthal|Jalebi|Shrikhand|Basundi|Sutarfeni|Ghari
+Name a Gujarati snack served at a BAPS festival|Dhokla|Thepla|Khakhra|Fafda|Khandvi|Handvo
+Name a darshan, a school of Hindu philosophy|Vedanta|Yoga|Samkhya|Nyaya|Mimamsa|Vaisheshika
+Name a Vedanta school|Advaita|Dvaita|Vishishtadvaita|Shuddhadvaita|Dvaitadvaita|Akshar-Purushottam Darshan
+Name an acharya of a Vedanta school|Shankaracharya|Ramanujacharya|Madhvacharya|Vallabhacharya|Nimbarkacharya|Bhagwan Swaminarayan
+Name a Hindu sampraday|Swaminarayan|Vaishnav|Shaiva|Pushtimarg|Ramanandi|Uddhav
+Name an Upanishad commented on in the Swaminarayan Bhashyam|Isha|Kena|Katha|Mundaka|Chandogya|Mandukya
+Name an avatar of Vishnu|Krishna|Ram|Narasimha|Vamana|Parashurama|Kalki
+Name a character in the Ramayana|Ram|Sita|Hanuman|Ravan|Laxman|Jatayu
+Name a character in the Mahabharata|Krishna|Arjun|Karna|Bhishma|Drona|Vidura
+Name a holy plant offered in mandirs|Tulsi|Peepal|Banyan|Bael|Ashoka|Neem
+Name an item used in aarti|Diya|Bell|Camphor|Incense|Flowers|Aarti Thal
+Name a Hindu sacrament, or sanskar|Vivah|Upanayana|Namakarana|Annaprashana|Mundan|Garbhadhana
+Name a Hindu mantra|Om|Gayatri|Mahamrityunjaya|Om Namah Shivaya|Hare Krishna|Swaminarayan Mahamantra
+Name a Hindu goddess|Lakshmi|Parvati|Saraswati|Durga|Kali|Annapurna
+Name a type of yoga|Hatha Yoga|Bhakti Yoga|Karma Yoga|Jnana Yoga|Raja Yoga|Kriya Yoga
+Name a Hindu sage|Vyas|Valmiki|Narad|Vashistha|Vishwamitra|Agastya
+Name a Purana|Bhagavata|Vishnu|Shiva|Garuda|Skanda|Markandeya
+Name a Sanskrit word for teacher|Guru|Acharya|Upadhyaya|Pandit|Shastri|Rishi
+Name a Sanskrit word for knowledge|Gnan|Vidya|Veda|Shastra|Prajna|Brahmavidya
+Name a Hindu symbol seen in mandirs|Om|Swastika|Lotus|Trishul|Kalash|Sri Yantra
+Name a Gujarat monument|Statue of Unity|Rani ki Vav|Sun Temple Modhera|Somnath|Dwarkadhish|Akshardham Gandhinagar
+Name a famous temple in India|Akshardham|Somnath|Tirupati|Meenakshi|Jagannath|Kedarnath
+Name a Gujarat city with Swaminarayan mandirs|Ahmedabad|Surat|Vadodara|Rajkot|Junagadh|Gondal
+Name a Gujarat river|Narmada|Sabarmati|Tapi|Mahi|Bhadar|Shetrunji
+Name something offered in puja|Flowers|Fruit|Incense|Kumkum|Tulsi|Panchamrit
+Name a Char Dham or major dham|Badrinath|Dwarka|Puri|Rameshwaram|Kedarnath|Yamunotri
+Name a form of the murti of Bhagwan Swaminarayan|Ghanshyam Maharaj|Harikrishna Maharaj|Nilkanth Varni|Swaminarayan|Sahajanand|Purushottam Narayan
+Name a Sanskrit word for liberation|Moksha|Mukti|Kaivalya|Nirvana|Apavarga|Akshardham
+Name a Sanskrit word for God|Bhagwan|Ishwar|Parameshwar|Purushottam|Parabrahman|Narayan
+Name a core idea of Sanatan Dharma|Dharma|Karma|Moksha|Ahimsa|Bhakti|Satya
+Name a Sanskrit word for devotion|Bhakti|Seva|Upasana|Nishtha|Sharanagati|Prem
+Name a language used in BAPS satsang|English|Gujarati|Hindi|Sanskrit|Marathi|Braj
+Name a day Hindus fast|Ekadashi|Mahashivratri|Janmashtami|Navratri|Purnima|Chaturthi
+Name an Ekadashi|Dev Uthi|Nirjala|Vaikuntha|Mokshada|Ashadhi|Putrada
+Name an Indian classical instrument|Sitar|Tabla|Sarod|Veena|Santoor|Shehnai
+Name a BAPS mandir or centre in Gujarat|Gandhinagar|Sarangpur|Gadhada|Bochasan|Gondal|Atladra
+Name a Gujarat town tied to Swaminarayan history|Gadhada|Vadtal|Sarangpur|Loj|Jetpur|Piplana`.split("\n").map(l=>{const p=l.split("|");return{q:p[0],a:p.slice(1).map(x=>x.split("/"))}});
+function rnd(s){return()=>(s=(s*1664525+1013904223)%4294967296)/4294967296}
+const $=id=>document.getElementById(id),m=$("m"),ov=$("ov"),sea=$("sea"),MAX=7000;
+const zone=d=>d<200?"Sunlight zone":d<1000?"Twilight zone":d<4000?"Midnight zone":d<6000?"Abyssal zone":"Hadal zone";
+function setSea(d){const f=Math.min(1,d/MAX),l=44-41*Math.pow(f,.55);sea.style.background=`linear-gradient(hsl(203 75% ${l}%),hsl(214 80% ${Math.max(2,l-14)}%))`;$("rays").style.setProperty("--ray",Math.max(0,1-f*2.4));$("dn").textContent=Math.round(d).toLocaleString()+" m";$("zn").textContent=zone(d);$("mk").style.top=`calc(${f*100}% - 12px)`}
+function tick(a,b,ms,cb){const t0=performance.now();document.body.classList.add("fast");(function f(n){const k=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-k,3);setSea(a+(b-a)*e);if(k<1)requestAnimationFrame(f);else{document.body.classList.remove("fast");cb&&cb()}})(t0)}
+for(let v=0;v<=MAX;v+=250){const km=v%1000==0,s=document.createElement("small"),k=document.createElement("u");s.style.top=k.style.top=v/MAX*100+"%";s.textContent=km?(v/1000)+" km":v;if(km)s.className="km";k.className=km?"tk big":"tk";$("rail").appendChild(s);$("rail").appendChild(k)}
+for(let i=0;i<34;i++){const e=document.createElement("div"),w=2+Math.random()*4;e.className="sn";e.style.cssText=`left:${Math.random()*100}%;--w:${w}px;--s:${8+Math.random()*14}s;--x:${(Math.random()-.5)*60}px;animation-delay:${-Math.random()*20}s`;document.body.appendChild(e)}
+let G,TM;
+const TOPICS=["the guru parampara and the lives of the gurus","Bhagwan Swaminarayan’s childhood and seven-year vanvicharan","the paramhansas and early sadhus","the Vachanamrut","the Shikshapatri and other scriptures","Akshar-Purushottam philosophy","the Swaminarayan Bhashyam and Vedic scholarship","BAPS history from 1907 onward","Shastriji Maharaj","Yogiji Maharaj","Pramukh Swami Maharaj","Mahant Swami Maharaj","BAPS mandirs in India","BAPS mandirs abroad","the Akshardham monuments","the Abu Dhabi mandir","festivals and utsavs","mandir worship and rituals","seva and humanitarian relief","youth and children’s activities in BAPS","satsang values and the Panch Vartman","Gujarati and Sanskrit terms in satsang","villages and towns in Gujarat tied to the tradition","Gunatitanand Swami","Bhagatji Maharaj","the Ahmedabad and Vadtal gadis","kirtans and devotional music","art and architecture of the mandirs","records and honours of BAPS"];
+const getSeen=()=>{try{return JSON.parse(localStorage.getItem("brd-seenq")||"[]")}catch(e){return[]}};
+async function askAI(prompt,modelTier="quick"){
+  let response;
+  try{
+    response=await fetch("/api/ai",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt,modelTier})
+    });
+  }catch(error){throw Object.assign(new Error("AI service is unreachable"),{code:"ai_unavailable"})}
+  if(!response.ok)throw Object.assign(new Error("AI service returned HTTP "+response.status),{code:"ai_unavailable"});
+  let payload;
+  try{payload=await response.json()}catch(error){throw Object.assign(new Error("AI response was not valid JSON"),{code:"ai_unavailable"})}
+  if(!payload||payload.result==null)throw Object.assign(new Error("AI response did not contain a result"),{code:"ai_unavailable"});
+  return payload.result;
+}
+async function build(){
+  let out=[];
+  try{
+    const seen=getSeen().slice(-40),tp=[...TOPICS].sort(()=>Math.random()-.5).slice(0,7);
+    const p=`You write prompts for "Brahmarup", a trivia game about BAPS Swaminarayan Sanstha and the Swaminarayan tradition. Write 7 brand-new prompts, one per topic, in this order:\n${tp.map((t,i)=>(i+1)+". "+t).join("\n")}\nRules: each prompt is open-ended and has MANY valid answers spanning a wide rarity range. Never ask for one single fact with one answer. Never put the answer in the prompt. Under 14 words. Only use facts you are certain are correct. Do not repeat these recent prompts: ${JSON.stringify(seen)}. For each prompt give exactly 6 short example valid answers in rarity order: Plankton, Too Clever, Schooler, Rare, Deep Cut, Brahmarup. Reply ONLY with a JSON array: [{"q":"...","ex":["","","","","",""]}]`;
+    const result=await askAI(p,"generation");
+    const rows=Array.isArray(result)?result:(result.prompts||[]);
+    out=rows.filter(x=>x&&typeof x.q==="string"&&Array.isArray(x.ex)&&x.ex.length===6)
+      .slice(0,7).map(x=>({q:x.q.trim(),a:x.ex.map(e=>String(e).split(/[\/;]/).map(v=>v.trim()).filter(Boolean))}));
+  }catch(error){console.warn("AI prompt generation unavailable; using built-in questions.",error.message)}
+  if(out.length<7){const fb=D.filter(x=>!out.some(o=>o.q===x.q)).sort(()=>Math.random()-.5);out=out.concat(fb.slice(0,7-out.length))}
+  try{localStorage.setItem("brd-seenq",JSON.stringify(getSeen().concat(out.map(x=>x.q)).slice(-80)))}catch(e){}
+  return out;
+}
+const esc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+async function judge(q,g,deep){
+  const ex=q.a.map((x,i)=>TN[i][0]+": "+x.join(" / ")).join("\n");
+  const p=`You are the judge of "Brahmarup", a trivia game about BAPS Swaminarayan Sanstha and the Swaminarayan tradition (plus closely related Hindu and Gujarat context).\nPrompt shown to the player: "${q.q}"\nPlayer answer: "${g}"\nDecide whether the answer is correct and how rare it is. Many answers are valid, not only the examples. Forgive spelling, Gujarati/Sanskrit/Hindi romanisation, honorifics and short forms.\nTiers: 0 Plankton, 1 Too Clever, 2 Schooler, 3 Rare, 4 Deep Cut, 5 Brahmarup.\nCalibration examples (NOT the only valid answers):\n${ex}\n${deep?"DEEP CHECK: do not dismiss an answer because it is unfamiliar. Consider obscure people, places, texts, villages, mandirs, events, dates, alternative names and spellings. Mark invalid only if confident it is wrong, unrelated or made up. If plausible but uncertain, set unsure true.":"QUICK CHECK: if you do not clearly recognise the answer, set unsure true instead of rejecting it."}\nReply ONLY JSON: {"valid":true/false,"unsure":true/false,"tier":0-5,"name":"proper spelling","why":"one short sentence","deeper":"one deeper valid example answer, or empty string"}`;
+  return askAI(p,deep?"complex":"quick");
+}
+function offlineJudge(q,g){
+  const norm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+  const answer=norm(g);
+  if(!answer)return{valid:false,unsure:false,tier:0,name:"",why:"No answer given.",offline:true};
+  for(let tier=0;tier<6;tier++){
+    const aliases=Array.isArray(q.a?.[tier])?q.a[tier]:[];
+    for(const raw of aliases){
+      const candidate=norm(raw);
+      if(!candidate)continue;
+      const exact=answer===candidate;
+      const phraseMatch=candidate.includes(" ")&&(` ${answer} `).includes(` ${candidate} `);
+      const nameInSentence=!candidate.includes(" ")&&candidate.length>=5&&(` ${answer} `).includes(` ${candidate} `);
+      if(exact||phraseMatch||nameInSentence){
+        return{valid:true,unsure:false,tier,name:String(raw),why:"Matched a built-in accepted answer.",offline:true};
+      }
+    }
+  }
+  return{valid:false,unsure:false,tier:0,name:"",why:"That answer is not in this question’s offline accepted-answer list.",offline:true};
+}
+async function evaluate(q,g,say){
+  if(!g.trim())return{valid:false,why:"No answer given."};
+  let r;
+  try{
+    r=await judge(q,g,false);
+    if(!r.valid||r.unsure){
+      say("this one is niche. checking deeper…");
+      try{r=await judge(q,g,true);r.deep=true}
+      catch(error){if(error.code==="ai_unavailable")return offlineJudge(q,g);throw error}
+    }
+    if(r.valid&&r.unsure){r.tier=Math.min(+r.tier||0,2);r.note="Plausible but could not be fully verified, so it is capped at Schooler."}
+    return r;
+  }catch(error){
+    if(error.code==="ai_unavailable")return offlineJudge(q,g);
+    throw error;
+  }
+}
+function swap(fn){m.className="out";setTimeout(()=>{fn();m.className="in"},450)}
+async function go(k){ov.classList.remove("o");clearInterval(TM);if(k=="h")return swap(how);
+const d=new Date(),key="brd-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+if(k=="d"){try{const s=JSON.parse(localStorage.getItem(key));if(s){G={k,dep:s.dep,log:s.log,key};setSea(0);return swap(()=>{setSea(0);tick(0,s.dep,2500);fin(true)})}}catch(e){}}
+G={k,qs:null,i:0,dep:0,log:[],key};setSea(0);const my=G;
+swap(()=>{m.innerHTML='<div style="text-align:center;padding-top:20vh;color:#9cc3e6;font-size:1.3rem;animation:pu 1s infinite">descending…</div><p class="why">the sea is writing your prompts</p>'});
+let qs=null;if(k=="d"){try{qs=JSON.parse(localStorage.getItem("brd-q-"+key))}catch(e){}}
+if(!qs){qs=await build();if(k=="d")try{localStorage.setItem("brd-q-"+key,JSON.stringify(qs))}catch(e){}}
+if(G!==my)return;G.qs=qs;swap(prompt_)}
+function how(){m.innerHTML=`<p class="tag">how it works</p><h2>Seven prompts. Rare answers sink you deeper.</h2><p style="color:#cfe8fa;line-height:1.6;text-align:center">Every prompt is about BAPS Swaminarayan Sanstha. Type <b>any</b> answer you like. You get <b>25 seconds</b> per prompt. A wrong answer is marked incorrect and you can try again until time runs out. Your first correct answer counts. An AI judge decides how rare it is: Plankton 10 pts · Too Clever 15 · Schooler 30 · Rare 60 · Deep Cut 85 · <b style="color:#fde047">Brahmarup 100</b>. Very niche answers get a second, deeper check before they are ruled out. Every point is 10 m, so a perfect dive is 7,000 m. The AI writes fresh prompts for every dive. One scored daily dive per day.</p><button class="btn" onclick="go('d')">Dive in</button>`}
+const errMsg=e=>"The judge hit a snag. Try your answer again.";
+function prompt_(){if(G.i>=7)return fin();const q=G.qs[G.i];let rem=25,left=25,busy=0,over=0,t0=0;
+m.innerHTML=`<p class="tag">${G.k=="d"?"daily dive":"unlimited"} · ${G.i+1}/7</p><div class="gauge">${[...Array(7)].map((_,i)=>`<i class="${i<G.i?"on":i==G.i?"cur":""}"></i>`).join("")}</div><div class="timer" id="tb"><div id="tf"></div></div><div class="sec" id="sc">25s</div><h2>${q.q}</h2><input id="in" autocomplete="off" placeholder="type any answer…"><button class="btn" id="go">Dive</button><div class="res" id="msg" style="min-height:1.4em;font-size:1.05rem"></div>`;
+const inp=$("in"),msg=$("msg");inp.focus();
+function start(){t0=Date.now();clearInterval(TM);TM=setInterval(()=>{left=rem-(Date.now()-t0)/1000;$("tf").style.transform=`scaleX(${Math.max(0,left/25)})`;$("sc").textContent=Math.max(0,Math.ceil(left))+"s";$("tb").classList.toggle("lo",left<7);if(left<=0&&!busy&&!over){over=1;clearInterval(TM);reveal(q,{valid:false,why:"Time ran out."})}},100)}
+async function sub(){if(busy||over)return;const g=inp.value.trim();if(!g)return;busy=1;clearInterval(TM);rem=Math.max(.5,left);inp.disabled=true;$("go").disabled=true;msg.style.color="#9cc3e6";msg.textContent="checking the depths…";document.body.classList.add("fast");
+let r;try{r=await evaluate(q,g,x=>{msg.textContent=x})}catch(e){document.body.classList.remove("fast");busy=0;inp.disabled=false;$("go").disabled=false;msg.style.color="#fb7185";msg.textContent=errMsg(e);inp.focus();start();return}
+document.body.classList.remove("fast");
+if(r.valid){over=1;return reveal(q,r)}
+busy=0;inp.disabled=false;inp.value="";$("go").disabled=false;msg.style.color="#fb7185";msg.textContent=r.offline?"AI unavailable — not in the offline answer list. Try another answer.":"Incorrect. Try another answer.";inp.focus();start()}
+$("go").onclick=sub;inp.onkeydown=e=>{if(e.key=="Enter")sub()};start()}
+async function run(q,g){m.innerHTML=`<p class="tag">the judge is thinking</p><h2>${q.q}</h2><div class="why" style="font-size:1.2rem;margin:16px 0">“${esc(g)||"…"}”</div><div class="res" id="st" style="color:#9cc3e6;animation:pu 1.2s infinite">checking the depths…</div>`;document.body.classList.add("fast");
+let r;try{r=await evaluate(q,g,x=>{$("st").textContent=x})}catch(e){document.body.classList.remove("fast");return err(q,g,e)}
+document.body.classList.remove("fast");reveal(q,r)}
+function err(q,g,e){const msg="The judge hit a snag. Retry, or skip this prompt for 0 m.";
+m.innerHTML=`<p class="tag">judge unavailable</p><h2>${q.q}</h2><p class="why">${msg}</p><button class="btn" id="rt">Retry</button><button class="btn g" id="sk">Skip (0 m)</button>`;$("rt").onclick=()=>run(q,g);$("sk").onclick=()=>reveal(q,{valid:false,why:"Skipped."})}
+const FISH=["🦐","🐟","🐠","🐡","🦑","🐋"];
+function sink(t,pts,gain,from,to,cb){const o=document.createElement("div");o.id="sink";const c=TN[t][1];
+o.innerHTML=`<div class="fish" style="font-size:${3+t*.55}rem;filter:drop-shadow(0 0 ${10+t*6}px ${c})"><span>${FISH[t]}</span></div><div class="lab" style="color:${c}"><b>${TN[t][0]}</b><small>+${gain} m · ${pts} pts</small></div>`;
+for(let i=0;i<9;i++){const b=document.createElement("i");b.style.cssText=`left:${45+Math.random()*10}%;animation-delay:${.15+i*.24}s`;o.appendChild(b)}
+document.body.appendChild(o);let done=0;const end2=()=>{if(done)return;done=1;o.classList.add("x");setTimeout(()=>{o.remove();cb()},350)};o.onclick=end2;tick(from,to,2800);setTimeout(end2,3500)}
+function reveal(q,r){const t=r.valid?Math.max(0,Math.min(5,Math.round(+r.tier||0))):-1,pts=t>=0?TN[t][2]:0,gain=pts*10,from=G.dep;G.dep+=gain;G.log.push(t);if(t<0)return show_(q,r,t,pts,gain);m.className="out";sink(t,pts,gain,from,G.dep,()=>show_(q,r,t,pts,gain))}
+function show_(q,r,t,pts,gain){
+m.className="in";m.innerHTML=`<div style="padding-top:20vh"><div class="res" style="color:${t>=0?TN[t][1]:"#9cc3e6"};font-size:1.9rem;${t==5?"text-shadow:0 0 24px #fde047,0 0 48px #fde047;":""}">+${pts} pts · ${gain} m deeper</div><p class="why">${G.dep.toLocaleString()} m deep</p>${r.offline?'<p class="why">AI unavailable · checked against offline accepted answers</p>':""}<button class="btn" id="nx">${G.i<6?"Descend":"Reach the bottom"}</button></div>`;
+const nx=()=>{if(!$("nx"))return;document.onkeydown=null;G.i++;m.className="out";setTimeout(()=>{m.innerHTML='<div style="text-align:center;padding-top:22vh;color:#9cc3e6;font-size:1.3rem;animation:pu 1s infinite">descending…</div>';m.className="in";document.body.classList.add("fast");setTimeout(()=>{document.body.classList.remove("fast");swap(prompt_)},1100)},450)};
+$("nx").onclick=nx;document.onkeydown=e=>{if(e.key=="Enter")nx()}}
+function fin(again){const d=G.dep,top=Math.max(...G.log),n=top>=0?TN[top][0]:"Surface";if(!again)try{localStorage.setItem(G.key,JSON.stringify({dep:d,log:G.log}))}catch(e){}
+if(!again)tick(d,d,1,0);
+m.innerHTML=`<p class="tag">${d>=MAX?"you hit the trench floor":"dive complete"}</p><div class="big">${d.toLocaleString()} m</div><h2>${zone(d)} · deepest catch <span style="color:${top>=0?TN[top][1]:"#9cc3e6"}">${n}</span></h2><div class="gauge">${G.log.map(t=>`<i style="background:${t>=0?TN[t][1]:"#ffffff22"}"></i>`).join("")}</div><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('Brahmarup dive: ${d} m, deepest ${n}');this.textContent='Copied!'">Share</button><button class="btn g" onclick="go('u')">∞ Dive again (Unlimited)</button>`}
+setSea(0);setTimeout(()=>{$("splash").classList.add("go");go("d")},1900);
+</script></body></html>
